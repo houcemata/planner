@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CEO Focus OS">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>CEO Focus OS</title>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div><div class="eyebrow">CEO Focus OS</div><h1 id="pageTitle">Today</h1></div>
+    <div class="top-actions"><span id="syncStatus" class="sync">Connecting…</span><button id="installBtn" class="ghost hidden">Install</button></div>
+  </header>
+
+  <main>
+    <section class="screen active" data-screen="today">
+      <div class="hero-card">
+        <div><span class="chip">Weekly direction</span><h2 id="weeklyThemeDisplay">No weekly theme yet</h2><p id="weeklyWhyDisplay" class="muted">Choose one direction for this week.</p></div>
+        <button class="secondary small" data-nav="week">Edit</button>
+      </div>
+      <div class="card">
+        <div class="section-head"><div><span class="chip">Daily anchor</span><h2>One thing that makes today count</h2></div></div>
+        <div id="todayAnchorCard" class="empty">No anchor set.</div>
+      </div>
+      <div class="card">
+        <div class="section-head"><div><span class="chip">Due today</span><h2>Scheduled tasks</h2></div><button class="primary small" id="quickAddBtn">+ Task</button></div>
+        <div id="todayTasks"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span>Completed this week</span><strong id="statCompleted">0</strong></div>
+        <div class="stat"><span>Deep sessions</span><strong id="statSessions">0</strong></div>
+        <div class="stat"><span>Focus minutes</span><strong id="statMinutes">0</strong></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="week">
+      <div class="card">
+        <span class="chip">Weekly direction</span><h2>Direction, not a prison</h2>
+        <label>Weekly theme</label><input id="weeklyTheme" placeholder="Example: Scale football creatives">
+        <label>Why this matters</label><textarea id="weeklyWhy" placeholder="What business outcome should this week move forward?"></textarea>
+        <button class="primary" id="saveWeekBtn">Save weekly direction</button>
+      </div>
+      <div class="card">
+        <span class="chip">7-day map</span><h2>Plan one anchor per day</h2>
+        <div id="weekPlanner"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="tasks">
+      <div class="card">
+        <div class="section-head"><div><span class="chip">Task board</span><h2>Everything scheduled</h2></div><button class="primary small" id="addTaskBtn">+ Task</button></div>
+        <div class="filters">
+          <button class="filter active" data-filter="all">All</button><button class="filter" data-filter="important">Important</button>
+          <button class="filter" data-filter="mid">Mid</button><button class="filter" data-filter="low">Low</button><button class="filter" data-filter="done">Done</button>
+        </div>
+        <div id="allTasks"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="focus">
+      <div class="card focus-card">
+        <span class="chip">Deep work</span><h2>Protect the block</h2>
+        <input id="focusTask" placeholder="What are you working on?">
+        <select id="focusDuration"><option value="60">60 minutes</option><option value="90">90 minutes</option><option value="120" selected>120 minutes</option><option value="180">180 minutes</option></select>
+        <div id="timer" class="timer">02:00:00</div><div class="progress"><div id="timerBar"></div></div>
+        <div class="focus-actions"><button class="primary" id="startTimer">Start</button><button class="secondary" id="pauseTimer">Pause</button><button class="secondary" id="resetTimer">Reset</button><button class="success" id="finishTimer">Finish</button></div>
+      </div>
+      <div class="card">
+        <span class="chip">Quick capture</span><h2>Get it out of your head</h2>
+        <div class="inline-form"><input id="captureText" placeholder="Idea, issue, product, creative..."><select id="captureType"><option>Idea</option><option>Task</option><option>Issue</option><option>Product</option><option>Creative</option></select><button class="primary" id="captureBtn">Add</button></div>
+        <div id="captures"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="settings">
+      <div class="card">
+        <span class="chip">Push notifications</span><h2>Closed-app reminders</h2>
+        <p class="muted">Enable push once the app is installed. Scheduled reminders are sent from Supabase even when this page is closed.</p>
+        <button class="primary" id="notifyBtn">Enable push notifications</button><p id="notifyStatus" class="muted smalltext"></p>
+      </div>
+      <div class="card">
+        <span class="chip">Account</span><h2>Cloud sync</h2>
+        <p id="accountStatus" class="muted">Creating private anonymous account…</p>
+      </div>
+      <div class="card">
+        <span class="chip">Data</span><h2>Local backup</h2>
+        <div class="stack"><button class="secondary" id="exportBtn">Export backup</button><label class="secondary file-label">Import backup<input id="importFile" type="file" accept="application/json"></label></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="today"><span>⌂</span><small>Today</small></button>
+    <button class="nav-item" data-nav="week"><span>▦</span><small>Week</small></button>
+    <button class="nav-item" data-nav="tasks"><span>✓</span><small>Tasks</small></button>
+    <button class="nav-item" data-nav="focus"><span>◎</span><small>Focus</small></button>
+    <button class="nav-item" data-nav="settings"><span>⚙</span><small>Settings</small></button>
+  </nav>
+</div>
+
+<dialog id="taskDialog">
+<form method="dialog" class="modal-card">
+  <div class="section-head"><div><span class="chip">Schedule</span><h2 id="taskDialogTitle">Add task</h2></div><button value="cancel" class="icon-btn">×</button></div>
+  <input type="hidden" id="taskId"><label>Task</label><input id="taskTitle" placeholder="Create 3 new ad creatives">
+  <label>Priority</label><select id="taskPriority"><option value="important">Important</option><option value="mid" selected>Mid</option><option value="low">Low</option></select>
+  <div class="two-col"><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Time</label><input id="taskTime" type="time"></div></div>
+  <label>Notes</label><textarea id="taskNotes"></textarea>
+  <label class="check-row"><input id="taskNotify" type="checkbox" checked> Send push notification when due</label>
+  <div class="modal-actions"><button value="cancel" class="secondary">Cancel</button><button type="button" id="saveTaskBtn" class="primary">Save task</button></div>
+</form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
